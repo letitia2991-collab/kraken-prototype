@@ -1,0 +1,1011 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kraken Taiwan — Landing Page Prototype v0.3</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=Noto+Sans+TC:wght@300;400;500;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --purple-deep: #1a0a3c;
+  --purple-mid: #3b1f8c;
+  --purple-brand: #5b2de8;
+  --purple-light: #7c52f0;
+  --purple-pale: #ede9ff;
+  --purple-accent: #8b5cf6;
+  --white: #ffffff;
+  --gray-50: #f8f8fc;
+  --gray-100: #f0eef9;
+  --text-primary: #1a0a3c;
+  --text-secondary: #5a5280;
+  --text-muted: #9490b5;
+  --border: rgba(91,45,232,0.12);
+  --border-strong: rgba(91,45,232,0.25);
+  --radius-md: 14px;
+  --radius-lg: 20px;
+  --font-display: 'Syne', sans-serif;
+  --font-body: 'Noto Sans TC', sans-serif;
+  --shadow-hover: 0 8px 40px rgba(91,45,232,0.18);
+  --drawer-w: 420px;
+}
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+body { font-family: var(--font-body); color: var(--text-primary); background: var(--white); line-height: 1.6; overflow-x: hidden; }
+
+/* ── NAV ── */
+nav { position: fixed; top: 0; left: 0; right: 0; z-index: 200; padding: 0 48px; height: 64px; display: flex; align-items: center; justify-content: space-between; background: rgba(255,255,255,0.93); backdrop-filter: blur(20px); border-bottom: 1px solid var(--border); }
+.nav-logo { font-family: var(--font-display); font-size: 22px; font-weight: 800; color: var(--purple-brand); }
+.nav-actions { display: flex; align-items: center; gap: 10px; }
+.nav-btn-ghost { padding: 7px 16px; border: 1.5px solid var(--border-strong); border-radius: 100px; background: transparent; color: var(--purple-brand); font-family: var(--font-body); font-size: 14px; font-weight: 500; cursor: pointer; }
+.nav-btn-ghost:hover { background: var(--purple-pale); }
+.nav-btn-fill { padding: 7px 18px; border: none; border-radius: 100px; background: var(--purple-brand); color: white; font-family: var(--font-body); font-size: 14px; font-weight: 500; cursor: pointer; }
+.nav-btn-fill:hover { background: var(--purple-mid); }
+.nav-hamburger { display: none; flex-direction: column; gap: 5px; background: none; border: none; cursor: pointer; padding: 4px; }
+.nav-hamburger span { display: block; width: 22px; height: 2px; background: var(--purple-brand); border-radius: 2px; transition: all 0.3s; }
+.nav-hamburger.open span:nth-child(1) { transform: rotate(45deg) translate(5px,5px); }
+.nav-hamburger.open span:nth-child(2) { opacity: 0; }
+.nav-hamburger.open span:nth-child(3) { transform: rotate(-45deg) translate(5px,-5px); }
+.nav-mobile-menu { display: none; position: fixed; top: 64px; left: 0; right: 0; z-index: 190; background: white; border-bottom: 1px solid var(--border); padding: 20px 24px 28px; flex-direction: column; gap: 12px; box-shadow: 0 8px 32px rgba(26,10,60,0.12); }
+.nav-mobile-menu.open { display: flex; }
+.nav-mobile-btn { padding: 13px 20px; border-radius: var(--radius-md); text-align: center; font-family: var(--font-body); font-size: 15px; font-weight: 500; cursor: pointer; }
+.nav-mobile-btn.ghost { border: 1.5px solid var(--border-strong); background: transparent; color: var(--purple-brand); }
+.nav-mobile-btn.fill { border: none; background: var(--purple-brand); color: white; }
+
+/* ── HERO ── */
+.hero { margin-top: 64px; position: relative; min-height: 580px; display: flex; flex-direction: column; align-items: center; justify-content: center; overflow: hidden; background: var(--purple-deep); }
+.hero-bg { position: absolute; inset: 0; transition: opacity 0.6s ease; opacity: 0; }
+.hero-bg.active { opacity: 1; }
+.hero-bg-placeholder { position: absolute; inset: 0; }
+.hero-bg[data-tab="personal"] .hero-bg-placeholder { background: linear-gradient(135deg,#1a0a3c 0%,#2d1060 40%,#4a1a9e 70%,#2a0a5e 100%); }
+.hero-bg[data-tab="institution"] .hero-bg-placeholder { background: linear-gradient(135deg,#0a1a3c 0%,#102060 40%,#1a3a9e 70%,#0a1a5e 100%); }
+.hero-bg[data-tab="vip"] .hero-bg-placeholder { background: linear-gradient(135deg,#1a0a2e 0%,#3d1060 40%,#6a1a9e 70%,#3a0a6e 100%); }
+.hero-bg-img { width:100%; height:100%; object-fit:cover; object-position:center; }
+.hero-overlay { position: absolute; inset: 0; background: linear-gradient(to bottom,rgba(10,4,28,0.55) 0%,rgba(10,4,28,0.35) 40%,rgba(10,4,28,0.70) 100%); z-index: 1; }
+video.hero-bg-img { width: 100%; height: 100%; object-fit: cover; object-position: center; }
+.hero-content { position: relative; z-index: 2; text-align: center; padding: 56px 24px 72px; max-width: 820px; width: 100%; }
+.hero-tabs { display: flex; gap: 8px; justify-content: center; margin-bottom: 28px; flex-wrap: wrap; }
+.hero-tab { padding: 8px 20px; border-radius: 100px; border: 1.5px solid rgba(255,255,255,.3); background: rgba(255,255,255,.08); color: rgba(255,255,255,.7); font-family: var(--font-body); font-size: 14px; font-weight: 500; cursor: pointer; transition: all .25s; backdrop-filter: blur(10px); }
+.hero-tab.active { background: var(--purple-brand); border-color: var(--purple-brand); color: white; box-shadow: 0 4px 20px rgba(91,45,232,.5); }
+.hero-tab:hover:not(.active) { background: rgba(255,255,255,.15); border-color: rgba(255,255,255,.5); color: white; }
+.hero-eyebrow { font-size: 12px; font-weight: 500; letter-spacing: .1em; text-transform: uppercase; color: rgba(255,255,255,.5); margin-bottom: 12px; }
+.hero-headline { font-family: var(--font-display); font-size: clamp(32px,5vw,62px); font-weight: 800; color: white; line-height: 1.1; letter-spacing: -1px; margin-bottom: 16px; transition: opacity .3s ease; }
+.hero-sub { font-size: 16px; color: rgba(255,255,255,.65); line-height: 1.75; margin-bottom: 36px; transition: opacity .3s ease; }
+.hero-ctas { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+.btn-primary { padding: 14px 30px; border-radius: 100px; border: none; background: var(--purple-brand); color: white; font-family: var(--font-body); font-size: 15px; font-weight: 600; cursor: pointer; box-shadow: 0 4px 24px rgba(91,45,232,.45); transition: all .25s; }
+.btn-primary:hover { background: var(--purple-light); transform: translateY(-2px); }
+.btn-outline-white { padding: 14px 30px; border-radius: 100px; border: 1.5px solid rgba(255,255,255,.4); background: rgba(255,255,255,.08); color: white; font-family: var(--font-body); font-size: 15px; font-weight: 500; cursor: pointer; transition: all .25s; }
+.btn-outline-white:hover { background: rgba(255,255,255,.18); }
+
+/* ── PRODUCTS ── */
+.products-section { background: white; border-bottom: 1px solid var(--border); }
+.products-tabs-bar { display: flex; border-bottom: 1px solid var(--border); background: white; position: sticky; top: 64px; z-index: 50; }
+.products-tab-btn { flex: 1; padding: 17px 16px; border: none; background: transparent; color: var(--text-muted); font-family: var(--font-body); font-size: 14px; font-weight: 500; cursor: pointer; position: relative; transition: color .2s; }
+.products-tab-btn::after { content: ''; position: absolute; bottom: 0; left: 0; right: 0; height: 3px; background: var(--purple-brand); transform: scaleX(0); transition: transform .25s; border-radius: 3px 3px 0 0; }
+.products-tab-btn.active { color: var(--purple-brand); font-weight: 600; }
+.products-tab-btn.active::after { transform: scaleX(1); }
+.products-panel { display: none; padding: 40px 48px 52px; }
+.products-panel.active { display: block; }
+.products-grid { display: grid; grid-template-columns: repeat(auto-fit,minmax(220px,1fr)); gap: 18px; }
+
+/* Product card */
+.product-card { background: var(--gray-50); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 26px; transition: all .25s; position: relative; overflow: hidden; }
+.product-card::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px; background: linear-gradient(90deg,var(--purple-brand),var(--purple-light)); opacity: 0; transition: opacity .25s; }
+.product-card:hover { box-shadow: var(--shadow-hover); transform: translateY(-3px); border-color: var(--border-strong); }
+.product-card:hover::before { opacity: 1; }
+.product-num { font-family: var(--font-display); font-size: 11px; font-weight: 700; letter-spacing: .1em; color: var(--text-muted); margin-bottom: 8px; }
+.product-name { font-family: var(--font-display); font-size: 20px; font-weight: 700; color: var(--text-primary); margin-bottom: 8px; }
+.product-desc { font-size: 13.5px; color: var(--text-secondary); line-height: 1.65; margin-bottom: 18px; }
+
+/* ── CLICKABLE TAGS ── */
+.product-tags { display: flex; flex-wrap: wrap; gap: 7px; margin-bottom: 18px; }
+.product-tag {
+  padding: 5px 13px;
+  border-radius: 100px;
+  background: var(--purple-pale);
+  color: var(--purple-brand);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  border: 1.5px solid transparent;
+  transition: all .2s;
+  user-select: none;
+  position: relative;
+}
+.product-tag:hover {
+  background: var(--purple-brand);
+  color: white;
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(91,45,232,.3);
+}
+.product-tag:active { transform: translateY(0); }
+/* small arrow hint */
+.product-tag::after {
+  content: '↗';
+  font-size: 9px;
+  margin-left: 3px;
+  opacity: .6;
+}
+
+.product-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+.btn-sm-primary { padding: 8px 16px; border-radius: 100px; border: none; background: var(--purple-brand); color: white; font-family: var(--font-body); font-size: 13px; font-weight: 600; cursor: pointer; transition: all .2s; }
+.btn-sm-primary:hover { background: var(--purple-mid); }
+.btn-sm-ghost { padding: 8px 16px; border-radius: 100px; border: 1.5px solid var(--border-strong); background: transparent; color: var(--purple-brand); font-family: var(--font-body); font-size: 13px; font-weight: 500; cursor: pointer; transition: all .2s; }
+.btn-sm-ghost:hover { background: var(--purple-pale); }
+.products-note { margin-top: 20px; padding: 14px 18px; background: var(--gray-100); border-radius: var(--radius-md); font-size: 12.5px; color: var(--text-muted); line-height: 1.6; }
+
+/* ── DRAWER OVERLAY ── */
+.drawer-overlay {
+  position: fixed; inset: 0; z-index: 300;
+  background: rgba(26,10,60,.45);
+  backdrop-filter: blur(4px);
+  opacity: 0; pointer-events: none;
+  transition: opacity .35s ease;
+}
+.drawer-overlay.open { opacity: 1; pointer-events: all; }
+
+/* ── DRAWER PANEL — Desktop: right side ── */
+.drawer-panel {
+  position: fixed; z-index: 310;
+  background: white;
+  display: flex; flex-direction: column;
+  /* Desktop: right slide */
+  top: 0; right: 0; bottom: 0;
+  width: var(--drawer-w);
+  transform: translateX(100%);
+  transition: transform .38s cubic-bezier(.4,0,.2,1);
+  box-shadow: -8px 0 48px rgba(26,10,60,.18);
+  border-left: 1px solid var(--border);
+}
+.drawer-panel.open { transform: translateX(0); }
+
+.drawer-header {
+  padding: 24px 24px 20px;
+  border-bottom: 1px solid var(--border);
+  display: flex; align-items: flex-start; justify-content: space-between; gap: 12px;
+  flex-shrink: 0;
+}
+.drawer-meta { flex: 1; }
+.drawer-product-label {
+  font-size: 11px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase;
+  color: var(--text-muted); margin-bottom: 4px;
+}
+.drawer-tag-name {
+  font-family: var(--font-display); font-size: 22px; font-weight: 800;
+  color: var(--text-primary); line-height: 1.2;
+}
+.drawer-close {
+  width: 32px; height: 32px; border-radius: 50%; border: 1px solid var(--border);
+  background: var(--gray-50); cursor: pointer; display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0; transition: all .2s; font-size: 16px; color: var(--text-muted);
+  font-family: var(--font-body);
+}
+.drawer-close:hover { background: var(--purple-pale); color: var(--purple-brand); border-color: var(--border-strong); }
+
+.drawer-body {
+  flex: 1; overflow-y: auto; padding: 24px;
+  display: flex; flex-direction: column; gap: 24px;
+}
+/* Description block */
+.drawer-desc {
+  font-size: 14.5px; color: var(--text-secondary); line-height: 1.8;
+}
+/* Step list */
+.drawer-steps { display: flex; flex-direction: column; gap: 14px; }
+.drawer-step { display: flex; gap: 12px; align-items: flex-start; }
+.step-dot {
+  width: 26px; height: 26px; border-radius: 50%;
+  background: var(--purple-pale); color: var(--purple-brand);
+  font-size: 11px; font-weight: 700; display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0; margin-top: 1px;
+}
+.step-content {}
+.step-title { font-size: 13.5px; font-weight: 600; color: var(--text-primary); margin-bottom: 2px; }
+.step-desc { font-size: 13px; color: var(--text-secondary); line-height: 1.65; }
+
+/* Article links */
+.drawer-articles { display: flex; flex-direction: column; gap: 8px; }
+.drawer-articles-label { font-size: 11px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--text-muted); margin-bottom: 4px; }
+.article-link {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 12px 14px; border-radius: var(--radius-md);
+  border: 1px solid var(--border); background: var(--gray-50);
+  text-decoration: none; color: var(--text-primary);
+  font-size: 13.5px; font-weight: 500;
+  transition: all .2s; gap: 8px;
+}
+.article-link:hover { border-color: var(--border-strong); background: var(--purple-pale); color: var(--purple-brand); }
+.article-link-arrow { font-size: 13px; color: var(--text-muted); flex-shrink: 0; }
+.article-link:hover .article-link-arrow { color: var(--purple-brand); }
+
+.drawer-footer {
+  padding: 20px 24px;
+  border-top: 1px solid var(--border);
+  display: flex; flex-direction: column; gap: 10px;
+  flex-shrink: 0;
+}
+.drawer-cta-primary {
+  width: 100%; padding: 14px; border: none; border-radius: var(--radius-md);
+  background: var(--purple-brand); color: white;
+  font-family: var(--font-body); font-size: 15px; font-weight: 600;
+  cursor: pointer; transition: all .25s;
+  box-shadow: 0 4px 20px rgba(91,45,232,.35);
+}
+.drawer-cta-primary:hover { background: var(--purple-mid); transform: translateY(-1px); }
+.drawer-cta-secondary {
+  width: 100%; padding: 12px; border: 1.5px solid var(--border-strong); border-radius: var(--radius-md);
+  background: transparent; color: var(--purple-brand);
+  font-family: var(--font-body); font-size: 14px; font-weight: 500;
+  cursor: pointer; transition: all .25s;
+}
+.drawer-cta-secondary:hover { background: var(--purple-pale); }
+
+/* ── WHY ── */
+.why-section { padding: 80px 48px; background: var(--gray-50); }
+.section-title { font-family: var(--font-display); font-size: clamp(26px,3.5vw,38px); font-weight: 800; color: var(--text-primary); text-align: center; margin-bottom: 10px; letter-spacing: -.5px; }
+.section-subtitle { font-size: 15px; color: var(--text-secondary); text-align: center; margin-bottom: 44px; line-height: 1.7; }
+.why-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 22px; max-width: 1080px; margin: 0 auto; }
+.why-card { background: white; border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 34px 26px; text-align: center; transition: all .25s; }
+.why-card:hover { box-shadow: var(--shadow-hover); transform: translateY(-4px); }
+.why-icon { width: 54px; height: 54px; border-radius: 50%; background: var(--purple-pale); display: flex; align-items: center; justify-content: center; margin: 0 auto 18px; font-size: 22px; }
+.why-num { font-family: var(--font-display); font-size: 11px; font-weight: 700; letter-spacing: .1em; color: var(--purple-accent); margin-bottom: 8px; }
+.why-card-title { font-family: var(--font-display); font-size: 19px; font-weight: 700; color: var(--text-primary); margin-bottom: 10px; }
+.why-card-desc { font-size: 13.5px; color: var(--text-secondary); line-height: 1.7; }
+
+/* ── AUDIENCE ── */
+.audience-section { padding: 80px 48px; background: white; }
+.matrix-wrap { max-width: 900px; margin: 0 auto; overflow-x: auto; }
+.matrix-table { width: 100%; border-collapse: collapse; }
+.matrix-table th, .matrix-table td { border: 1px solid var(--border); text-align: center; padding: 14px 16px; font-size: 14px; }
+.matrix-table thead tr { background: var(--purple-pale); }
+.matrix-table th { font-family: var(--font-display); font-weight: 700; color: var(--purple-brand); font-size: 14px; }
+.matrix-table th.row-head { color: var(--text-primary); font-weight: 700; }
+.matrix-table td.product-row-label { text-align: left; font-weight: 500; color: var(--text-primary); background: white; white-space: nowrap; padding-left: 20px; }
+.matrix-table tbody tr:nth-child(even) td { background: var(--gray-50); }
+.matrix-table tbody tr:nth-child(even) td.product-row-label { background: var(--gray-50); }
+.matrix-table tbody tr:hover td { background: var(--purple-pale); }
+.matrix-check { color: var(--purple-brand); font-size: 17px; font-weight: 700; }
+.matrix-note { text-align: center; margin-top: 14px; font-size: 12.5px; color: var(--text-muted); }
+
+/* ── FAQ ── */
+.faq-section { padding: 80px 48px; background: var(--gray-50); }
+.faq-list { max-width: 700px; margin: 0 auto; display: flex; flex-direction: column; gap: 8px; }
+.faq-item { background: white; border: 1px solid var(--border); border-radius: var(--radius-md); overflow: hidden; }
+.faq-item.open { border-color: var(--border-strong); }
+.faq-question { width: 100%; padding: 18px 22px; display: flex; align-items: center; justify-content: space-between; border: none; background: transparent; text-align: left; cursor: pointer; font-family: var(--font-body); font-size: 14.5px; font-weight: 500; color: var(--text-primary); transition: color .2s; }
+.faq-item.open .faq-question { color: var(--purple-brand); }
+.faq-icon { width: 22px; height: 22px; border-radius: 50%; background: var(--gray-100); display: flex; align-items: center; justify-content: center; flex-shrink: 0; transition: all .25s; margin-left: 14px; }
+.faq-item.open .faq-icon { background: var(--purple-pale); transform: rotate(45deg); }
+.faq-icon svg { width: 11px; height: 11px; }
+.faq-answer { max-height: 0; overflow: hidden; transition: max-height .35s ease,padding .25s; padding: 0 22px; }
+.faq-item.open .faq-answer { max-height: 200px; padding-bottom: 18px; }
+.faq-answer p { font-size: 13.5px; color: var(--text-secondary); line-height: 1.75; }
+
+/* ── CTA BAR ── */
+.cta-bar { padding: 48px; background: var(--purple-deep); display: flex; gap: 16px; justify-content: center; flex-wrap: wrap; }
+.cta-btn { flex: 1; min-width: 160px; max-width: 260px; padding: 17px 28px; border-radius: var(--radius-md); border: 1.5px solid rgba(255,255,255,.2); background: rgba(255,255,255,.08); color: white; font-family: var(--font-body); font-size: 15px; font-weight: 600; cursor: pointer; text-align: center; transition: all .25s; }
+.cta-btn:hover { background: var(--purple-brand); border-color: var(--purple-brand); transform: translateY(-2px); }
+.cta-btn.primary-cta { background: var(--purple-brand); border-color: var(--purple-brand); box-shadow: 0 4px 24px rgba(91,45,232,.5); }
+.cta-btn.primary-cta:hover { background: var(--purple-light); }
+
+.app-cta-section { background: white; padding: 80px 0 0; overflow: hidden; }
+.app-cta-inner { max-width: 1100px; margin: 0 auto; text-align: center; }
+.app-cta-title { font-family: var(--font-display); font-size: clamp(22px,3vw,34px); font-weight: 800; color: var(--text-primary); margin-bottom: 56px; padding: 0 24px; }
+
+.app-screenshot-wrap {
+  display: flex;
+  justify-content: center;
+  align-items: flex-end;
+  padding: 0 48px;
+  overflow: hidden;
+}
+.app-screenshot-img {
+  max-width: 960px;
+  width: 100%;
+  display: block;
+  vertical-align: bottom;
+}
+
+/* CTA — three independent rounded buttons with gaps */
+.app-cta-buttons {
+  display: flex;
+  gap: 16px;
+  justify-content: center;
+  padding: 40px 48px 112px;
+  background: white;
+  position: relative;
+  z-index: 1;
+}
+.app-cta-btn {
+  flex: 1;
+  max-width: 320px;
+  padding: 20px 24px;
+  border: none;
+  border-radius: var(--radius-md);
+  background: var(--purple-brand);
+  color: white;
+  font-family: var(--font-body);
+  font-size: 15px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all .25s;
+  letter-spacing: .01em;
+  box-shadow: 0 4px 20px rgba(91,45,232,.25);
+}
+.app-cta-btn:hover { background: var(--purple-mid); transform: translateY(-2px); box-shadow: 0 8px 28px rgba(91,45,232,.35); }
+.app-cta-btn-primary { font-weight: 700; }
+
+/* Mobile */
+@media (max-width: 768px) {
+  .app-cta-section { padding: 56px 0 0; }
+  .app-cta-title { font-size: 20px; margin-bottom: 40px; padding: 0 20px; }
+  .app-screenshot-wrap { padding: 0; }
+  .app-cta-buttons { flex-direction: column; align-items: stretch; padding: 32px 20px 48px; gap: 12px; }
+  .app-cta-btn { max-width: 100%; font-size: 15px; padding: 18px 20px; }
+}
+
+footer { padding: 28px 48px; background: var(--purple-deep); border-top: 1px solid rgba(255,255,255,.06); display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px; }
+.footer-logo { font-family: var(--font-display); font-size: 17px; font-weight: 800; color: rgba(255,255,255,.75); }
+.footer-note { font-size: 12px; color: rgba(255,255,255,.3); }
+.proto-badge { position: fixed; bottom: 16px; right: 16px; z-index: 500; background: rgba(26,10,60,.88); color: rgba(255,255,255,.65); font-size: 10px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; padding: 6px 12px; border-radius: 100px; backdrop-filter: blur(10px); border: 1px solid rgba(255,255,255,.1); pointer-events: none; }
+
+/* ── ANIMATIONS ── */
+@keyframes fadeUp { from{opacity:0;transform:translateY(18px)} to{opacity:1;transform:translateY(0)} }
+.fade-up { animation: fadeUp .5s ease both; }
+.fade-up-1 { animation-delay: .08s; }
+.fade-up-2 { animation-delay: .18s; }
+.fade-up-3 { animation-delay: .28s; }
+.reveal { opacity: 0; transform: translateY(22px); transition: opacity .6s ease,transform .6s ease; }
+.reveal.in-view { opacity: 1; transform: translateY(0); }
+
+/* ════════════════════════════════
+   MOBILE RWD
+════════════════════════════════ */
+@media (max-width: 768px) {
+  nav { padding: 0 20px; }
+  .nav-actions { display: none; }
+  .nav-hamburger { display: flex; }
+
+  .hero { min-height: 520px; }
+  .hero-content { padding: 44px 20px 60px; }
+  .hero-tab { padding: 7px 14px; font-size: 13px; }
+  .hero-headline { font-size: clamp(28px,8vw,40px); letter-spacing: -.5px; }
+  .hero-sub { font-size: 14px; }
+  .btn-primary, .btn-outline-white { padding: 13px 24px; font-size: 14px; width: 100%; max-width: 280px; }
+
+  .products-tab-btn { font-size: 13px; padding: 14px 8px; }
+  .products-panel { padding: 28px 20px 36px; }
+  .products-grid { grid-template-columns: 1fr; gap: 14px; }
+
+  .why-section { padding: 56px 20px; }
+  .why-grid { grid-template-columns: 1fr; gap: 14px; }
+  .why-card { padding: 26px 22px; }
+
+  .audience-section { padding: 56px 20px; }
+  .matrix-wrap { overflow-x: auto; }
+  .matrix-table { min-width: 480px; font-size: 13px; }
+
+  .faq-section { padding: 56px 20px; }
+  .faq-question { font-size: 14px; padding: 16px 18px; }
+
+  .app-cta-buttons { flex-direction: column; }
+  .app-cta-btn { border-right: none; border-bottom: 1px solid rgba(255,255,255,.15); }
+  .app-cta-btn:last-child { border-bottom: none; }
+
+  footer { padding: 24px 20px; flex-direction: column; align-items: flex-start; gap: 6px; }
+  .section-title { font-size: clamp(22px,6vw,30px); }
+  .section-subtitle { font-size: 14px; margin-bottom: 32px; }
+
+  /* Drawer — mobile: bottom sheet */
+  .drawer-panel {
+    top: auto; left: 0; right: 0; bottom: 0;
+    width: 100%; height: 90vh;
+    border-left: none;
+    border-top: 1px solid var(--border);
+    border-radius: 24px 24px 0 0;
+    transform: translateY(100%);
+    box-shadow: 0 -8px 48px rgba(26,10,60,.2);
+  }
+  .drawer-panel.open { transform: translateY(0); }
+
+  /* Drag handle for mobile */
+  .drawer-panel::before {
+    content: '';
+    display: block;
+    width: 40px; height: 4px;
+    background: var(--border-strong);
+    border-radius: 2px;
+    margin: 12px auto 0;
+    flex-shrink: 0;
+  }
+  .drawer-header { padding: 16px 20px 16px; }
+  .drawer-body { padding: 20px; }
+  .drawer-footer { padding: 16px 20px; }
+}
+
+@media (min-width: 769px) and (max-width: 1024px) {
+  nav { padding: 0 32px; }
+  .products-panel { padding: 36px 32px; }
+  .why-section, .audience-section, .faq-section { padding: 64px 32px; }
+  .app-cta-section { padding: 64px 0 0; }
+  footer { padding: 28px 32px; }
+  .why-grid { grid-template-columns: repeat(3,1fr); gap: 16px; }
+}
+</style>
+</head>
+<body>
+
+<!-- DRAWER OVERLAY -->
+<div class="drawer-overlay" id="drawerOverlay"></div>
+
+<!-- DRAWER PANEL -->
+<div class="drawer-panel" id="drawerPanel" role="dialog" aria-modal="true">
+  <div class="drawer-header">
+    <div class="drawer-meta">
+      <p class="drawer-product-label" id="drawerProductLabel">Kraken Pro</p>
+      <h2 class="drawer-tag-name" id="drawerTagName">功能說明</h2>
+    </div>
+    <button class="drawer-close" id="drawerClose" aria-label="關閉">✕</button>
+  </div>
+  <div class="drawer-body" id="drawerBody">
+    <!-- Content injected by JS -->
+  </div>
+  <div class="drawer-footer" id="drawerFooter">
+    <!-- CTAs injected by JS -->
+  </div>
+</div>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-logo"><img src="./Kraken_Logo.png" height="36" alt="Kraken" style="display:block;"></div>
+  <div class="nav-actions">
+    <button class="nav-btn-ghost">登入</button>
+    <button class="nav-btn-fill">立即開戶</button>
+  </div>
+  <button class="nav-hamburger" id="hamburger" aria-label="選單">
+    <span></span><span></span><span></span>
+  </button>
+</nav>
+<div class="nav-mobile-menu" id="mobile-menu">
+  <button class="nav-mobile-btn ghost">登入</button>
+  <button class="nav-mobile-btn fill">立即開戶</button>
+</div>
+
+<!-- HERO -->
+<section class="hero" id="hero">
+  <div class="hero-bg active" data-tab="personal" id="hero-bg-personal"><video autoplay muted loop playsinline class="hero-bg-img" src="./Kraken_HeroBanner_01.mp4"></video></div>
+  <div class="hero-bg" data-tab="institution" id="hero-bg-institution"><video autoplay muted loop playsinline class="hero-bg-img" src="./Kraken_HeroBanner_03.mp4"></video></div>
+  <div class="hero-bg" data-tab="vip" id="hero-bg-vip"><video autoplay muted loop playsinline class="hero-bg-img" src="./Kraken_HeroBanner_02.mp4"></video></div>
+  <div class="hero-overlay"></div>
+  <div class="hero-content fade-up">
+    <div class="hero-tabs">
+      <button class="hero-tab active" data-target="personal">個人</button>
+      <button class="hero-tab" data-target="institution">機構／團隊</button>
+      <button class="hero-tab" data-target="vip">VIP</button>
+    </div>
+    <p class="hero-eyebrow fade-up fade-up-1" id="hero-eyebrow">適合個人投資者</p>
+    <h1 class="hero-headline fade-up fade-up-2" id="hero-headline">專業級數位資產<br>交易平台</h1>
+    <p class="hero-sub fade-up fade-up-3" id="hero-sub">從入門到進階，Kraken 提供完整的工具與服務<br>讓你的每一步都有所依靠</p>
+    <div class="hero-ctas fade-up fade-up-3">
+      <button class="btn-primary" id="hero-cta-primary">立即開戶</button>
+      <button class="btn-outline-white" id="hero-cta-secondary">下載 APP</button>
+    </div>
+  </div>
+</section>
+
+<!-- PRODUCTS -->
+<section class="products-section" id="products">
+  <div class="products-tabs-bar">
+    <button class="products-tab-btn active" data-panel="personal">個人</button>
+    <button class="products-tab-btn" data-panel="institution">機構／團隊</button>
+    <button class="products-tab-btn" data-panel="vip">VIP</button>
+  </div>
+
+  <!-- PERSONAL -->
+  <div class="products-panel active" id="panel-personal">
+    <div class="products-grid">
+      <div class="product-card">
+        <p class="product-num">01</p>
+        <h3 class="product-name">Kraken Pro</h3>
+        <p class="product-desc">專業交易介面，完整支援現貨、槓桿與衍生品交易，適合有交易經驗的個人投資者。</p>
+        <div class="product-tags">
+          <span class="product-tag" data-drawer="kraken-pro-register">註冊</span>
+          <span class="product-tag" data-drawer="kraken-pro-kyc">KYC</span>
+          <span class="product-tag" data-drawer="kraken-pro-staking">質押</span>
+          <span class="product-tag" data-drawer="kraken-pro-dca">定投</span>
+        </div>
+        <div class="product-actions">
+          <button class="btn-sm-primary">立即開戶</button>
+          <button class="btn-sm-ghost">下載 APP</button>
+        </div>
+      </div>
+      <div class="product-card">
+        <p class="product-num">02</p>
+        <h3 class="product-name">XStocks</h3>
+        <p class="product-desc">代幣化股票，在加密貨幣交易所輕鬆持有美股、港股等傳統金融資產，24/7 不間斷交易。</p>
+        <div class="product-tags">
+          <span class="product-tag" data-drawer="xstocks-tokenized">代幣化股票</span>
+          <span class="product-tag" data-drawer="xstocks-247">24/7 交易</span>
+        </div>
+        <div class="product-actions">
+          <button class="btn-sm-ghost">了解更多</button>
+        </div>
+      </div>
+    </div>
+    <p class="products-note">點選各功能標籤可查看詳細說明、教學文章與操作步驟。</p>
+  </div>
+
+  <!-- INSTITUTION -->
+  <div class="products-panel" id="panel-institution">
+    <div class="products-grid">
+      <div class="product-card">
+        <p class="product-num">01</p>
+        <h3 class="product-name">Kraken Pro</h3>
+        <p class="product-desc">六大交易功能整合，專為機構量身設計，支援高頻與大額操作。</p>
+        <div class="product-tags">
+          <span class="product-tag" data-drawer="inst-spot">現貨買賣</span>
+          <span class="product-tag" data-drawer="inst-perp">永續合約</span>
+          <span class="product-tag" data-drawer="inst-margin">保證金</span>
+          <span class="product-tag" data-drawer="inst-otc">OTC</span>
+          <span class="product-tag" data-drawer="inst-flexline">Flexline</span>
+        </div>
+        <div class="product-actions">
+          <button class="btn-sm-primary">立即開戶</button>
+          <button class="btn-sm-ghost">下載 APP</button>
+        </div>
+      </div>
+      <div class="product-card">
+        <p class="product-num">02</p>
+        <h3 class="product-name">Kraken Desktop</h3>
+        <p class="product-desc">桌面版專業交易介面，支援多螢幕佈局與進階圖表分析。</p>
+        <div class="product-tags">
+          <span class="product-tag" data-drawer="desktop-multiscreen">多螢幕</span>
+          <span class="product-tag" data-drawer="desktop-chart">進階圖表</span>
+          <span class="product-tag" data-drawer="desktop-order">訂單工具</span>
+        </div>
+        <div class="product-actions">
+          <button class="btn-sm-ghost">了解更多</button>
+        </div>
+      </div>
+      <div class="product-card">
+        <p class="product-num">03</p>
+        <h3 class="product-name">Breakout</h3>
+        <p class="product-desc">自營交易工具，低延遲執行環境，深度流動性接入。</p>
+        <div class="product-tags">
+          <span class="product-tag" data-drawer="breakout-latency">低延遲</span>
+          <span class="product-tag" data-drawer="breakout-liquidity">深度流動性</span>
+        </div>
+        <div class="product-actions">
+          <button class="btn-sm-ghost">了解更多</button>
+        </div>
+      </div>
+      <div class="product-card">
+        <p class="product-num">04</p>
+        <h3 class="product-name">API</h3>
+        <p class="product-desc">完整 REST 與 WebSocket API，支援自動化策略與程式交易。</p>
+        <div class="product-tags">
+          <span class="product-tag" data-drawer="api-rest">REST API</span>
+          <span class="product-tag" data-drawer="api-ws">WebSocket</span>
+          <span class="product-tag" data-drawer="api-sandbox">沙盒測試</span>
+        </div>
+        <div class="product-actions">
+          <button class="btn-sm-ghost">查看文件</button>
+        </div>
+      </div>
+    </div>
+    <p class="products-note">點選各功能標籤可查看詳細說明、文件連結與整合教學。</p>
+  </div>
+
+  <!-- VIP -->
+  <div class="products-panel" id="panel-vip">
+    <div class="products-grid">
+      <div class="product-card">
+        <p class="product-num">01</p>
+        <h3 class="product-name">Flexline</h3>
+        <p class="product-desc">借貸與融資彈性方案，為高資產客戶提供流動性管理，支援放貸理財。</p>
+        <div class="product-tags">
+          <span class="product-tag" data-drawer="flexline-borrow">借貸</span>
+          <span class="product-tag" data-drawer="flexline-lend">放貸（理財）</span>
+        </div>
+        <div class="product-actions">
+          <button class="btn-sm-ghost">了解更多</button>
+        </div>
+      </div>
+      <div class="product-card">
+        <p class="product-num">02</p>
+        <h3 class="product-name">VIP 權益</h3>
+        <p class="product-desc">專屬費率、優先客服、獨家活動邀請，全方位尊榮體驗。</p>
+        <div class="product-tags">
+          <span class="product-tag" data-drawer="vip-fee">專屬費率</span>
+          <span class="product-tag" data-drawer="vip-support">優先客服</span>
+          <span class="product-tag" data-drawer="vip-event">獨家活動</span>
+        </div>
+        <div class="product-actions">
+          <button class="btn-sm-ghost">了解更多</button>
+        </div>
+      </div>
+      <div class="product-card">
+        <p class="product-num">03</p>
+        <h3 class="product-name">OTC</h3>
+        <p class="product-desc">場外交易服務，大額交易享有專屬報價，一對一顧問全程協助。</p>
+        <div class="product-tags">
+          <span class="product-tag" data-drawer="otc-quote">專屬報價</span>
+          <span class="product-tag" data-drawer="otc-advisor">交易顧問</span>
+        </div>
+        <div class="product-actions">
+          <button class="btn-sm-ghost">了解更多</button>
+        </div>
+      </div>
+    </div>
+    <p class="products-note">點選各功能標籤可查看詳細說明與申請方式。</p>
+  </div>
+</section>
+
+<!-- WHY KRAKEN -->
+<section class="why-section" id="why">
+  <h2 class="section-title reveal">為什麼選擇 Kraken</h2>
+  <p class="section-subtitle reveal">全球超過 1,000 萬用戶的信賴選擇</p>
+  <div class="why-grid">
+    <div class="why-card reveal"><div class="why-num">01</div><div class="why-icon">🛡️</div><h3 class="why-card-title">安全保障</h3><p class="why-card-desc">業界領先的資安架構，多重冷儲存機制，資產安全是我們的第一優先。</p></div>
+    <div class="why-card reveal"><div class="why-num">02</div><div class="why-icon">🌐</div><h3 class="why-card-title">全球合規</h3><p class="why-card-desc">超過 190 個國家和地區持有合法牌照，嚴格遵循各地監管要求。</p></div>
+    <div class="why-card reveal"><div class="why-num">03</div><div class="why-icon">⏱️</div><h3 class="why-card-title">品牌年資</h3><p class="why-card-desc">自 2011 年創立，超過 13 年穩定運營，在業界建立無可撼動的信任基礎。</p></div>
+  </div>
+</section>
+
+<!-- AUDIENCE -->
+<section class="audience-section" id="audience">
+  <h2 class="section-title reveal">適合什麼產品</h2>
+  <p class="section-subtitle reveal">依照你的身份，找到最適合的 Kraken 服務</p>
+  <div class="matrix-wrap reveal">
+    <table class="matrix-table">
+      <thead>
+        <tr>
+          <th class="row-head" style="text-align:left;padding-left:20px;min-width:140px;">產品</th>
+          <th>個人</th>
+          <th>機構／團隊</th>
+          <th>VIP</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td class="product-row-label">Kraken Pro</td>
+          <td><span class="matrix-check">✓</span></td>
+          <td><span class="matrix-check">✓</span></td>
+          <td><span class="matrix-check">✓</span></td>
+        </tr>
+        <tr>
+          <td class="product-row-label">XStocks</td>
+          <td><span class="matrix-check">✓</span></td>
+          <td><span class="matrix-check">✓</span></td>
+          <td><span class="matrix-check">✓</span></td>
+        </tr>
+        <tr>
+          <td class="product-row-label">Kraken Desktop</td>
+          <td></td>
+          <td><span class="matrix-check">✓</span></td>
+          <td></td>
+        </tr>
+        <tr>
+          <td class="product-row-label">Breakout</td>
+          <td></td>
+          <td><span class="matrix-check">✓</span></td>
+          <td></td>
+        </tr>
+        <tr>
+          <td class="product-row-label">API</td>
+          <td></td>
+          <td><span class="matrix-check">✓</span></td>
+          <td></td>
+        </tr>
+        <tr>
+          <td class="product-row-label">Flexline</td>
+          <td></td>
+          <td><span class="matrix-check">✓</span></td>
+          <td><span class="matrix-check">✓</span></td>
+        </tr>
+        <tr>
+          <td class="product-row-label" style="font-weight:700;">VIP 權益</td>
+          <td></td>
+          <td></td>
+          <td><span class="matrix-check">✓</span></td>
+        </tr>
+        <tr>
+          <td class="product-row-label">OTC</td>
+          <td></td>
+          <td><span class="matrix-check">✓</span></td>
+          <td><span class="matrix-check">✓</span></td>
+        </tr>
+      </tbody>
+    </table>
+    <p class="matrix-note">表格呈現產品適合誰使用，之後加上產品 ICON / LOGO</p>
+  </div>
+</section>
+
+<!-- FAQ -->
+<section class="faq-section" id="faq">
+  <h2 class="section-title reveal">常見問題 FAQ</h2>
+  <div class="faq-list reveal">
+    <div class="faq-item"><button class="faq-question">如何解決驗證帳戶時遇到的問題？<span class="faq-icon"><svg viewBox="0 0 12 12" fill="none"><path d="M6 1v10M1 6h10" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></span></button><div class="faq-answer"><p>請確認上傳的身份文件清晰可讀，個人資料與文件完全一致。若問題持續，請聯繫客服，我們將於 24 小時內協助完成驗證。</p></div></div>
+    <div class="faq-item"><button class="faq-question">如何解決存款或提款時遇到的問題？<span class="faq-icon"><svg viewBox="0 0 12 12" fill="none"><path d="M6 1v10M1 6h10" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></span></button><div class="faq-answer"><p>存提款通常在 1-3 個工作日內完成。若超過此時間，請先確認銀行帳號資訊正確，並提供交易確認號碼與我們聯繫。</p></div></div>
+    <div class="faq-item"><button class="faq-question">Kraken Pro 與 Kraken 是否不同？<span class="faq-icon"><svg viewBox="0 0 12 12" fill="none"><path d="M6 1v10M1 6h10" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></span></button><div class="faq-answer"><p>Kraken 是基礎交易介面，適合新手。Kraken Pro 提供進階圖表、更多交易對及更低手續費，兩者使用同一帳號即可切換。</p></div></div>
+    <div class="faq-item"><button class="faq-question">Kraken Desktop 提供哪些訂單執行工具？<span class="faq-icon"><svg viewBox="0 0 12 12" fill="none"><path d="M6 1v10M1 6h10" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></span></button><div class="faq-answer"><p>Kraken Desktop 提供限價單、市價單、止損單、冰山訂單等多種類型，支援多螢幕顯示與自訂工作區佈局。</p></div></div>
+    <div class="faq-item"><button class="faq-question">XStocks 如何處理股利和股票分割等公司行為？<span class="faq-icon"><svg viewBox="0 0 12 12" fill="none"><path d="M6 1v10M1 6h10" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></span></button><div class="faq-answer"><p>XStocks 持有人按持倉比例獲得現金股利，股票分割則自動調整代幣數量，確保權益與實際股票持有人一致。</p></div></div>
+    <div class="faq-item"><button class="faq-question">Institutional API 有什麼限制？<span class="faq-icon"><svg viewBox="0 0 12 12" fill="none"><path d="M6 1v10M1 6h10" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></span></button><div class="faq-answer"><p>機構 API 根據帳戶等級提供不同速率限制。請聯繫機構服務團隊，依您的需求提供最適合的方案。</p></div></div>
+    <div class="faq-item"><button class="faq-question">手續費怎麼計算？<span class="faq-icon"><svg viewBox="0 0 12 12" fill="none"><path d="M6 1v10M1 6h10" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></span></button><div class="faq-answer"><p>採用 Maker/Taker 結構，根據過去 30 天交易量計算費率，VIP 客戶另享額外折扣。</p></div></div>
+    <div class="faq-item"><button class="faq-question">如何成為 VIP？<span class="faq-icon"><svg viewBox="0 0 12 12" fill="none"><path d="M6 1v10M1 6h10" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></span></button><div class="faq-answer"><p>VIP 資格依帳戶月交易量與資產規模評定，達門檻後系統自動升級，或直接聯繫 VIP 團隊了解申請資格。</p></div></div>
+  </div>
+</section>
+
+<!-- APP MOCKUP + CTA -->
+<section class="app-cta-section">
+  <div class="app-cta-inner">
+    <h2 class="app-cta-title">最專業的交易 Kraken Pro</h2>
+    <div class="app-screenshot-wrap">
+      <img src="./Kraken_Pro.webp"
+           alt="Kraken Pro App"
+           class="app-screenshot-img">
+    </div>
+    <div class="app-cta-buttons">
+      <button class="app-cta-btn">聯絡我們</button>
+      <button class="app-cta-btn app-cta-btn-primary">立即開戶</button>
+      <button class="app-cta-btn">預約顧問</button>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="footer-logo"><img src="./Kraken_Logo.png" height="28" alt="Kraken" style="display:block; filter: brightness(0) invert(1);"></div>
+  <p class="footer-note">© 2025 Kraken — Prototype v0.6 · 僅供內部確認</p>
+</footer>
+
+<div class="proto-badge">Prototype v0.6</div>
+
+<script>
+/* ════════════════════════════════════════════
+   DRAWER DATA
+   每個 data-drawer key 對應一份完整內容。
+   之後把這裡的佔位文字換成真實文案就好。
+════════════════════════════════════════════ */
+const DRAWER_DATA = {
+  /* ─ Kraken Pro (個人) ─ */
+  'kraken-pro-register': {
+    product: 'Kraken Pro',
+    title: '註冊開戶',
+    desc: '開設 Kraken 帳戶只需幾分鐘，輸入電子信箱與設定密碼即可完成基本註冊，無需立即完成 KYC 也能瀏覽平台功能。',
+    steps: [
+      { title: '前往官方網站', desc: '點選右上角「立即開戶」進入註冊頁面。' },
+      { title: '輸入信箱與密碼', desc: '建議使用專用的強密碼，並開啟二步驟驗證（2FA）。' },
+      { title: '驗證電子信箱', desc: '收到確認信後，點選連結完成信箱驗證。' },
+      { title: '選擇帳戶類型', desc: '個人帳戶或企業帳戶，依需求選擇後繼續。' },
+    ],
+    articles: [
+      { title: '如何建立 Kraken 帳戶', url: '#' },
+      { title: '帳戶安全設定建議', url: '#' },
+      { title: '新手入門完整指南', url: '#' },
+    ],
+    cta1: { text: '立即開戶', url: '#' },
+    cta2: { text: '查看開戶說明文章', url: '#' },
+  },
+  'kraken-pro-kyc': {
+    product: 'Kraken Pro',
+    title: 'KYC 身份驗證',
+    desc: '完成 KYC 驗證後可解鎖更高的存提款額度，以及所有交易功能。驗證過程通常在 1-2 個工作日內完成。',
+    steps: [
+      { title: '準備身份證明文件', desc: '護照、身分證或駕照，確保圖片清晰無遮擋。' },
+      { title: '上傳正反面照片', desc: '依指示拍攝文件，確保四角完整可見。' },
+      { title: '完成臉部辨識', desc: '依畫面指示進行臉部掃描，確認與文件相符。' },
+      { title: '等待審核結果', desc: '審核完成後將以信箱通知，通常 24 小時內完成。' },
+    ],
+    articles: [
+      { title: 'KYC 驗證常見問題', url: '#' },
+      { title: '文件要求與規格說明', url: '#' },
+      { title: '審核失敗時該怎麼辦', url: '#' },
+    ],
+    cta1: { text: '開始 KYC 驗證', url: '#' },
+    cta2: { text: '查看 KYC 說明文章', url: '#' },
+  },
+  'kraken-pro-staking': {
+    product: 'Kraken Pro',
+    title: '質押（Staking）',
+    desc: '持有加密貨幣不動，透過質押賺取年化收益。Kraken 支援 ETH、DOT、ADA 等多種主流幣種的質押服務。',
+    steps: [
+      { title: '選擇質押幣種', desc: '前往「Earn」頁面，選擇你持有的幣種查看年化收益率。' },
+      { title: '選擇質押數量', desc: '輸入要質押的數量，確認後即可開始獲得收益。' },
+      { title: '追蹤收益', desc: '每日收益自動入帳，可在帳戶頁面查看累積收益。' },
+    ],
+    articles: [
+      { title: '質押是什麼？完整入門說明', url: '#' },
+      { title: '支援質押的幣種與年化率一覽', url: '#' },
+      { title: '質押風險說明', url: '#' },
+    ],
+    cta1: { text: '開始質押賺取收益', url: '#' },
+    cta2: { text: '查看質押說明文章', url: '#' },
+  },
+  'kraken-pro-dca': {
+    product: 'Kraken Pro',
+    title: '定投（定期定額）',
+    desc: '設定自動定期購買，分散進場成本，不需要每天盯盤。適合想要長期持有但不想一次押注的投資者。',
+    steps: [
+      { title: '設定購買幣種', desc: '選擇你想要定期購買的加密貨幣。' },
+      { title: '設定金額與頻率', desc: '選擇每週、每兩週或每月，設定每次購買金額。' },
+      { title: '綁定付款方式', desc: '連結銀行帳戶或其他付款方式完成設定。' },
+      { title: '啟動自動定投', desc: '確認後系統將按設定時間自動執行購買。' },
+    ],
+    articles: [
+      { title: '什麼是定期定額投資？', url: '#' },
+      { title: '如何設定自動定投', url: '#' },
+      { title: '定投 vs 一次性買入比較', url: '#' },
+    ],
+    cta1: { text: '設定定投計畫', url: '#' },
+    cta2: { text: '查看定投說明文章', url: '#' },
+  },
+  /* ─ XStocks ─ */
+  'xstocks-tokenized': {
+    product: 'XStocks',
+    title: '代幣化股票',
+    desc: '代幣化股票讓你在 Kraken 平台上交易美股、港股等傳統金融資產，不需開設傳統券商帳戶，全程在加密貨幣環境完成。',
+    steps: [
+      { title: '了解代幣化股票', desc: '每個 XStocks 代幣對應一定比例的真實股份，由受監管機構持有。' },
+      { title: '完成 KYC 驗證', desc: '交易 XStocks 需完成進階身份驗證。' },
+      { title: '搜尋並交易', desc: '在交易介面搜尋股票代號，如 AAPL、TSLA，即可下單。' },
+    ],
+    articles: [
+      { title: 'XStocks 是什麼？完整說明', url: '#' },
+      { title: '支援哪些股票？完整清單', url: '#' },
+      { title: '代幣化股票的法律地位', url: '#' },
+    ],
+    cta1: { text: '開始交易 XStocks', url: '#' },
+    cta2: { text: '查看 XStocks 說明', url: '#' },
+  },
+  'xstocks-247': {
+    product: 'XStocks',
+    title: '24/7 不間斷交易',
+    desc: '傳統股市有開盤時間限制，XStocks 讓你在任何時間、包含週末和假日，都能交易全球股票資產。',
+    steps: [
+      { title: '無需等待開盤', desc: '美股週末休市不影響 XStocks 交易，24 小時皆可操作。' },
+      { title: '即時價格反映', desc: '市場開盤時間內與真實股價連動，休市期間反映預期報價。' },
+      { title: '隨時進出', desc: '無漲跌幅限制，靈活控管你的部位。' },
+    ],
+    articles: [
+      { title: 'XStocks 交易時間完整說明', url: '#' },
+      { title: '休市期間價格如何計算', url: '#' },
+    ],
+    cta1: { text: '開始交易', url: '#' },
+    cta2: { text: '查看交易規則', url: '#' },
+  },
+  /* ─ Institution ─ */
+  'inst-spot': { product: 'Kraken Pro（機構）', title: '現貨買賣', desc: '機構級現貨交易，支援 200+ 交易對，深度流動性確保大額訂單最小滑點。', steps: [{ title: '開設機構帳戶', desc: '提交公司文件完成機構 KYB 驗證。' }, { title: '存入資金', desc: '支援多種法幣與加密貨幣入金方式。' }, { title: '開始現貨交易', desc: '使用 Pro 介面或 API 執行訂單。' }], articles: [{ title: '機構現貨交易說明', url: '#' }, { title: '費率結構一覽', url: '#' }], cta1: { text: '申請機構帳戶', url: '#' }, cta2: { text: '查看機構服務', url: '#' } },
+  'inst-perp': { product: 'Kraken Pro（機構）', title: '永續合約', desc: '無到期日的衍生品交易，支援高槓桿做多做空，適合對沖風險或放大收益的機構策略。', steps: [{ title: '啟用衍生品交易', desc: '在帳戶設定中啟用衍生品交易權限。' }, { title: '了解資金費率', desc: '永續合約每 8 小時結算一次資金費率，確認你的策略考量此成本。' }, { title: '設定止損', desc: '大額部位建議設定止損單降低風險。' }], articles: [{ title: '永續合約入門說明', url: '#' }, { title: '資金費率計算方式', url: '#' }], cta1: { text: '開始交易永續合約', url: '#' }, cta2: { text: '查看合約規格', url: '#' } },
+  'inst-margin': { product: 'Kraken Pro（機構）', title: '保證金交易', desc: '借入資金放大交易規模，支援槓桿最高 5 倍，適合有經驗的機構交易員。', steps: [{ title: '啟用保證金', desc: '在帳戶頁面開啟保證金交易功能。' }, { title: '了解追加保證金機制', desc: '確保帳戶維持足夠保證金比例，避免強制平倉。' }, { title: '執行槓桿交易', desc: '選擇槓桿倍數並下單。' }], articles: [{ title: '保證金交易完整說明', url: '#' }, { title: '強制平倉機制說明', url: '#' }], cta1: { text: '啟用保證金交易', url: '#' }, cta2: { text: '查看風險說明', url: '#' } },
+  'inst-otc': { product: 'Kraken Pro（機構）', title: 'OTC 大宗交易', desc: '單筆 10 萬美元以上的大額交易，享有專屬議價空間與一對一執行服務，避免對市場深度造成衝擊。', steps: [{ title: '聯繫 OTC 團隊', desc: '透過專屬渠道提交交易需求與金額。' }, { title: '取得報價', desc: 'OTC 團隊將提供專屬報價，通常在數分鐘內完成。' }, { title: '確認並執行', desc: '確認報價後由專人協助完成交割。' }], articles: [{ title: 'OTC 服務說明', url: '#' }, { title: 'OTC 最低金額與費用', url: '#' }], cta1: { text: '聯繫 OTC 團隊', url: '#' }, cta2: { text: '了解 OTC 服務', url: '#' } },
+  'inst-flexline': { product: 'Kraken Pro（機構）', title: 'Flexline 信用額度', desc: '以加密資產作為抵押，取得法幣或穩定幣流動性，無需出售資產即可獲得資金靈活調配。', steps: [{ title: '申請 Flexline 額度', desc: '提交抵押資產與申請金額。' }, { title: '取得額度審核', desc: 'Kraken 評估抵押品後核發信用額度。' }, { title: '動用資金', desc: '依需求隨時借出，按日計息，隨時可提前還款。' }], articles: [{ title: 'Flexline 完整說明', url: '#' }, { title: '抵押率與利率說明', url: '#' }], cta1: { text: '申請 Flexline', url: '#' }, cta2: { text: '查看 Flexline 條款', url: '#' } },
+  /* ─ Desktop ─ */
+  'desktop-multiscreen': { product: 'Kraken Desktop', title: '多螢幕支援', desc: '將交易工作區擴展到多個顯示器，讓你同時掌握多個交易對與圖表，提升操作效率。', steps: [{ title: '下載 Kraken Desktop', desc: '前往官方頁面下載 Mac 或 Windows 版本。' }, { title: '設定工作區佈局', desc: '拖拉各功能面板至你偏好的位置，支援多螢幕延伸。' }, { title: '儲存佈局設定', desc: '儲存工作區設定，下次開啟自動恢復。' }], articles: [{ title: 'Kraken Desktop 安裝指南', url: '#' }, { title: '工作區自訂說明', url: '#' }], cta1: { text: '下載 Kraken Desktop', url: '#' }, cta2: { text: '查看功能說明', url: '#' } },
+  'desktop-chart': { product: 'Kraken Desktop', title: '進階圖表分析', desc: '內建 TradingView 圖表引擎，支援 100+ 技術指標、多種圖表類型與繪圖工具。', steps: [{ title: '選擇圖表類型', desc: '支援 K 線、折線、面積、Renko 等多種顯示方式。' }, { title: '加入技術指標', desc: '從指標庫選擇 MA、RSI、MACD 等常用指標疊加顯示。' }, { title: '繪製分析線段', desc: '使用趨勢線、水平線、費波那契等工具標記關鍵價位。' }], articles: [{ title: '技術分析入門', url: '#' }, { title: '常用指標說明', url: '#' }], cta1: { text: '開始使用圖表', url: '#' }, cta2: { text: '查看圖表功能說明', url: '#' } },
+  'desktop-order': { product: 'Kraken Desktop', title: '訂單執行工具', desc: '支援限價、市價、止損、止盈、冰山等多種訂單類型，滿足不同策略的精確執行需求。', steps: [{ title: '選擇訂單類型', desc: '依據你的進場策略選擇合適的訂單類型。' }, { title: '設定觸發條件', desc: '條件單可設定當價格達到指定水位時自動觸發。' }, { title: '確認訂單送出', desc: '確認數量、價格與手續費後送出訂單。' }], articles: [{ title: '所有訂單類型說明', url: '#' }, { title: '如何使用止損單', url: '#' }], cta1: { text: '開始下單', url: '#' }, cta2: { text: '查看訂單類型說明', url: '#' } },
+  /* ─ Breakout ─ */
+  'breakout-latency': { product: 'Breakout', title: '低延遲執行', desc: 'Breakout 提供業界頂尖的訂單執行速度，適合高頻交易與套利策略，確保指令在最短時間內到達交易引擎。', steps: [{ title: '申請 Breakout 資格', desc: '聯繫機構服務團隊說明交易需求。' }, { title: '連接專用 API 端點', desc: '使用 Breakout 專屬 API 端點，享有更低延遲的連線。' }, { title: '測試延遲指標', desc: '在測試環境驗證延遲數據符合你的策略要求。' }], articles: [{ title: 'Breakout 技術規格', url: '#' }, { title: '延遲測試方法說明', url: '#' }], cta1: { text: '申請 Breakout 資格', url: '#' }, cta2: { text: '查看技術文件', url: '#' } },
+  'breakout-liquidity': { product: 'Breakout', title: '深度流動性', desc: '接入 Kraken 機構流動性池，大額訂單執行滑點更小，適合需要快速建立或清算大型部位的策略。', steps: [{ title: '了解流動性來源', desc: 'Kraken 整合多個流動性提供商，確保最佳成交價格。' }, { title: '使用 Smart Order Routing', desc: '智慧路由自動找到最佳成交路徑，降低衝擊成本。' }], articles: [{ title: '機構流動性說明', url: '#' }, { title: '訂單路由機制', url: '#' }], cta1: { text: '聯繫機構服務', url: '#' }, cta2: { text: '查看流動性報告', url: '#' } },
+  /* ─ API ─ */
+  'api-rest': { product: 'API', title: 'REST API', desc: '完整的 RESTful API，支援帳戶查詢、下單、取消、歷史資料拉取等所有交易操作，適合非即時的資料查詢與批量操作。', steps: [{ title: '取得 API 金鑰', desc: '在帳戶設定中建立 API 金鑰，設定對應的讀取或交易權限。' }, { title: '閱讀 API 文件', desc: '官方文件提供完整的 Endpoint 清單與請求格式說明。' }, { title: '測試串接', desc: '使用沙盒環境測試你的整合邏輯，確認無誤後切換至正式環境。' }], articles: [{ title: 'REST API 完整文件', url: '#' }, { title: 'API 金鑰建立指南', url: '#' }], cta1: { text: '查看 API 文件', url: '#' }, cta2: { text: '建立 API 金鑰', url: '#' } },
+  'api-ws': { product: 'API', title: 'WebSocket 串流', desc: '透過 WebSocket 接收即時市場數據、訂單狀態更新與帳戶變動通知，適合需要低延遲即時資料的策略程式。', steps: [{ title: '建立 WebSocket 連線', desc: '連接至 wss://ws.kraken.com 並完成認證。' }, { title: '訂閱頻道', desc: '選擇 ticker、orderbook、trade 等頻道訂閱即時資料。' }, { title: '處理訊息', desc: '實作訊息解析與重連機制確保穩定接收。' }], articles: [{ title: 'WebSocket API 文件', url: '#' }, { title: '常見整合問題排查', url: '#' }], cta1: { text: '查看 WebSocket 文件', url: '#' }, cta2: { text: '下載 SDK', url: '#' } },
+  'api-sandbox': { product: 'API', title: '沙盒測試環境', desc: '在不影響真實資金的情況下測試你的 API 整合，沙盒環境提供完整的模擬交易功能。', steps: [{ title: '申請沙盒帳戶', desc: '使用測試用帳號登入沙盒環境。' }, { title: '取得測試用資金', desc: '沙盒環境提供虛擬資金，可自由下單測試。' }, { title: '驗證邏輯後部署', desc: '確認整合邏輯無誤後，切換至正式 API 端點。' }], articles: [{ title: '沙盒環境使用說明', url: '#' }, { title: '正式環境 vs 沙盒差異', url: '#' }], cta1: { text: '申請沙盒帳戶', url: '#' }, cta2: { text: '查看沙盒文件', url: '#' } },
+  /* ─ VIP ─ */
+  'flexline-borrow': { product: 'Flexline', title: '借貸', desc: '以加密資產作為抵押，快速取得穩定幣或法幣流動性，無需出售資產，保留上漲潛力。', steps: [{ title: '確認抵押資產', desc: '支援 BTC、ETH 等主流資產作為抵押品。' }, { title: '申請借款額度', desc: '依抵押品市值計算可借額度，通常為抵押品價值的 50-70%。' }, { title: '動用資金', desc: '額度核准後即可隨時借出，按日計算利息。' }], articles: [{ title: 'Flexline 借貸說明', url: '#' }, { title: '抵押率與清算機制', url: '#' }], cta1: { text: '申請借款', url: '#' }, cta2: { text: '查看 Flexline 條款', url: '#' } },
+  'flexline-lend': { product: 'Flexline', title: '放貸（理財）', desc: '將閒置資產出借給其他用戶，賺取利息收益，年化收益依市場需求即時浮動。', steps: [{ title: '選擇放貸幣種', desc: '選擇你願意出借的加密資產幣種。' }, { title: '設定放貸數量', desc: '輸入出借金額，確認後即開始計算收益。' }, { title: '隨時可取回', desc: '依流動性情況，通常可即時或數日內取回本金。' }], articles: [{ title: '放貸收益率說明', url: '#' }, { title: '放貸風險與保障機制', url: '#' }], cta1: { text: '開始放貸賺利息', url: '#' }, cta2: { text: '查看放貸說明', url: '#' } },
+  'vip-fee': { product: 'VIP 權益', title: '專屬費率', desc: 'VIP 客戶享有低於市場標準的 Maker/Taker 費率，交易量越大，費率折扣越高，顯著降低長期交易成本。', steps: [{ title: '確認 VIP 資格', desc: '月交易量或資產規模達門檻後自動升級 VIP 等級。' }, { title: '查看個人費率', desc: '在帳戶費率頁面確認你目前適用的 VIP 費率。' }], articles: [{ title: 'VIP 費率完整說明', url: '#' }, { title: 'VIP 等級門檻一覽', url: '#' }], cta1: { text: '查看我的費率', url: '#' }, cta2: { text: '了解 VIP 方案', url: '#' } },
+  'vip-support': { product: 'VIP 權益', title: '優先客服', desc: 'VIP 客戶享有專屬客服通道，跳過一般排隊流程，由指定客服人員優先處理你的需求。', steps: [{ title: '登入帳戶', desc: 'VIP 身份確認後，客服系統將自動識別你的優先等級。' }, { title: '使用專屬聯繫方式', desc: '透過 VIP 專屬信箱或即時聊天管道聯繫客服。' }], articles: [{ title: 'VIP 客服聯繫方式', url: '#' }], cta1: { text: '聯繫 VIP 客服', url: '#' }, cta2: { text: '了解 VIP 服務範圍', url: '#' } },
+  'vip-event': { product: 'VIP 權益', title: '獨家活動', desc: '受邀參加 Kraken 主辦的線上線下獨家活動，包含市場洞察分享、產品發布會與 VIP 客戶交流晚宴。', steps: [{ title: '確認 VIP 資格', desc: '取得 VIP 身份後，將收到活動邀請通知。' }, { title: '確認出席', desc: '收到邀請信後依指示確認出席，席位有限。' }], articles: [{ title: 'VIP 專屬活動說明', url: '#' }], cta1: { text: '查看近期活動', url: '#' }, cta2: { text: '了解 VIP 方案', url: '#' } },
+  'otc-quote': { product: 'OTC', title: '專屬報價', desc: '大額交易不適合掛單，OTC 團隊提供一對一議價服務，給你最具競爭力的場外報價，避免公開市場衝擊。', steps: [{ title: '提交交易需求', desc: '告知 OTC 團隊幣種、方向（買/賣）與大致數量。' }, { title: '收到報價', desc: 'OTC 團隊通常在數分鐘內回覆報價。' }, { title: '確認並執行', desc: '確認報價後完成交割，資金直接進出你的帳戶。' }], articles: [{ title: 'OTC 服務說明', url: '#' }, { title: 'OTC 最低金額要求', url: '#' }], cta1: { text: '聯繫 OTC 團隊', url: '#' }, cta2: { text: '了解 OTC 服務', url: '#' } },
+  'otc-advisor': { product: 'OTC', title: '交易顧問', desc: '每位 OTC 客戶配備專屬交易顧問，全程協助訂單執行、提供市場資訊，並根據你的需求規劃最佳執行策略。', steps: [{ title: '申請 OTC 服務', desc: '聯繫 Kraken 機構服務取得 OTC 存取資格。' }, { title: '與顧問建立聯繫', desc: '配對專屬顧問後，透過指定渠道保持聯繫。' }, { title: '執行每筆交易', desc: '每次大額交易皆由顧問全程協助，確保最佳執行。' }], articles: [{ title: 'OTC 顧問服務說明', url: '#' }], cta1: { text: '申請 OTC 服務', url: '#' }, cta2: { text: '了解機構服務', url: '#' } },
+};
+
+/* ── Drawer logic ── */
+const overlay  = document.getElementById('drawerOverlay');
+const panel    = document.getElementById('drawerPanel');
+const closeBtn = document.getElementById('drawerClose');
+
+function openDrawer(key) {
+  const d = DRAWER_DATA[key];
+  if (!d) return;
+
+  document.getElementById('drawerProductLabel').textContent = d.product;
+  document.getElementById('drawerTagName').textContent = d.title;
+
+  // Body
+  const stepsHTML = d.steps.map((s,i) => `
+    <div class="drawer-step">
+      <div class="step-dot">${i+1}</div>
+      <div class="step-content">
+        <p class="step-title">${s.title}</p>
+        <p class="step-desc">${s.desc}</p>
+      </div>
+    </div>`).join('');
+
+  const articlesHTML = d.articles.map(a => `
+    <a class="article-link" href="${a.url}" target="_blank">
+      <span>${a.title}</span>
+      <span class="article-link-arrow">→</span>
+    </a>`).join('');
+
+  document.getElementById('drawerBody').innerHTML = `
+    <p class="drawer-desc">${d.desc}</p>
+    <div class="drawer-steps">${stepsHTML}</div>
+    <div class="drawer-articles">
+      <p class="drawer-articles-label">延伸閱讀</p>
+      ${articlesHTML}
+    </div>`;
+
+  // Footer CTAs
+  document.getElementById('drawerFooter').innerHTML = `
+    <button class="drawer-cta-primary" onclick="window.open('${d.cta1.url}')">${d.cta1.text}</button>
+    <button class="drawer-cta-secondary" onclick="window.open('${d.cta2.url}')">${d.cta2.text}</button>`;
+
+  overlay.classList.add('open');
+  panel.classList.add('open');
+  document.body.style.overflow = 'hidden';
+}
+
+function closeDrawer() {
+  overlay.classList.remove('open');
+  panel.classList.remove('open');
+  document.body.style.overflow = '';
+}
+
+closeBtn.addEventListener('click', closeDrawer);
+overlay.addEventListener('click', closeDrawer);
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeDrawer(); });
+
+// Attach tag click
+document.querySelectorAll('.product-tag[data-drawer]').forEach(tag => {
+  tag.addEventListener('click', e => {
+    e.stopPropagation();
+    openDrawer(tag.dataset.drawer);
+  });
+});
+
+/* ── Hero & Products tabs ── */
+const heroContent = {
+  personal:    { eyebrow:'適合個人投資者',    headline:'專業級數位資產<br>交易平台',         sub:'從入門到進階，Kraken 提供完整的工具與服務<br>讓你的每一步都有所依靠',               cta1:'立即開戶',  cta2:'下載 APP' },
+  institution: { eyebrow:'機構與團隊解決方案', headline:'為機構打造的<br>全方位交易基礎設施',   sub:'六大產品線整合，API 到 OTC 一站搞定<br>量化策略、大額交易、資產管理，全都支援',   cta1:'立即開戶',  cta2:'查看 API 文件' },
+  vip:         { eyebrow:'VIP 尊榮服務',      headline:'頂級體驗<br>專屬於你',               sub:'Flexline 借貸、OTC 場外交易、VIP 專屬費率<br>高資產客戶的全面財務解決方案',         cta1:'預約顧問',  cta2:'了解 VIP 權益' }
+};
+
+function switchTab(target) {
+  document.querySelectorAll('.hero-tab').forEach(b => b.classList.toggle('active', b.dataset.target === target));
+  document.querySelectorAll('.hero-bg').forEach(bg => bg.classList.toggle('active', bg.dataset.tab === target));
+  const c = heroContent[target];
+  const headline = document.getElementById('hero-headline');
+  const sub = document.getElementById('hero-sub');
+  const eyebrow = document.getElementById('hero-eyebrow');
+  [headline, sub, eyebrow].forEach(el => el.style.opacity = '0');
+  setTimeout(() => {
+    headline.innerHTML = c.headline; sub.innerHTML = c.sub; eyebrow.textContent = c.eyebrow;
+    document.getElementById('hero-cta-primary').textContent = c.cta1;
+    document.getElementById('hero-cta-secondary').textContent = c.cta2;
+    [headline, sub, eyebrow].forEach(el => el.style.opacity = '1');
+  }, 200);
+  document.querySelectorAll('.products-tab-btn').forEach(b => b.classList.toggle('active', b.dataset.panel === target));
+  document.querySelectorAll('.products-panel').forEach(p => p.classList.toggle('active', p.id === 'panel-' + target));
+}
+
+document.querySelectorAll('.hero-tab').forEach(btn => btn.addEventListener('click', () => switchTab(btn.dataset.target)));
+document.querySelectorAll('.products-tab-btn').forEach(btn => btn.addEventListener('click', () => switchTab(btn.dataset.panel)));
+
+/* ── Hamburger ── */
+const hamburger = document.getElementById('hamburger');
+const mobileMenu = document.getElementById('mobile-menu');
+hamburger.addEventListener('click', () => { hamburger.classList.toggle('open'); mobileMenu.classList.toggle('open'); });
+document.addEventListener('click', e => { if (!hamburger.contains(e.target) && !mobileMenu.contains(e.target)) { hamburger.classList.remove('open'); mobileMenu.classList.remove('open'); } });
+
+/* ── FAQ ── */
+document.querySelectorAll('.faq-question').forEach(btn => {
+  btn.addEventListener('click', () => { const item = btn.parentElement; const isOpen = item.classList.contains('open'); document.querySelectorAll('.faq-item').forEach(i => i.classList.remove('open')); if (!isOpen) item.classList.add('open'); });
+});
+
+/* ── Scroll reveal ── */
+const observer = new IntersectionObserver(entries => { entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('in-view'); }); }, { threshold: 0.12 });
+document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+</script>
+</body>
+</html>
