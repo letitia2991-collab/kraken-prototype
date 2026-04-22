@@ -349,6 +349,129 @@ footer { padding: 28px 48px; background: var(--purple-deep); border-top: 1px sol
 .footer-note { font-size: 12px; color: rgba(255,255,255,.3); }
 .proto-badge { position: fixed; bottom: 16px; right: 16px; z-index: 500; background: rgba(26,10,60,.88); color: rgba(255,255,255,.65); font-size: 10px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; padding: 6px 12px; border-radius: 100px; backdrop-filter: blur(10px); border: 1px solid rgba(255,255,255,.1); pointer-events: none; }
 
+.form-overlay {
+  position: fixed; inset: 0; z-index: 300;
+  background: rgba(26,10,60,.45);
+  backdrop-filter: blur(4px);
+  opacity: 0; pointer-events: none;
+  transition: opacity .35s ease;
+}
+.form-overlay.open { opacity: 1; pointer-events: all; }
+
+.form-drawer {
+  position: fixed; z-index: 310;
+  background: white;
+  top: 0; right: 0; bottom: 0;
+  width: 480px;
+  transform: translateX(100%);
+  transition: transform .38s cubic-bezier(.4,0,.2,1);
+  box-shadow: -8px 0 48px rgba(26,10,60,.18);
+  border-left: 1px solid var(--border);
+  display: flex; flex-direction: column;
+  overflow: hidden;
+}
+.form-drawer.open { transform: translateX(0); }
+
+.form-drawer-header {
+  padding: 28px 28px 20px;
+  border-bottom: 1px solid var(--border);
+  display: flex; align-items: flex-start;
+  justify-content: space-between; gap: 12px;
+  flex-shrink: 0;
+}
+.form-drawer-title {
+  font-family: var(--font-display);
+  font-size: 24px; font-weight: 800;
+  color: var(--text-primary); margin-bottom: 4px;
+}
+.form-drawer-sub {
+  font-size: 13px; color: var(--text-secondary); line-height: 1.6;
+}
+.form-drawer-body {
+  flex: 1; overflow-y: auto;
+  padding: 24px 28px 32px;
+  display: flex; flex-direction: column; gap: 12px;
+}
+
+/* Form fields */
+.form-row { display: flex; gap: 10px; }
+.form-row .form-field { flex: 1; }
+.form-field { display: flex; flex-direction: column; gap: 5px; }
+.form-field label {
+  font-size: 12px; font-weight: 600;
+  color: var(--text-secondary);
+  letter-spacing: .04em; text-transform: uppercase;
+}
+.form-field input,
+.form-field select,
+.form-field textarea {
+  padding: 12px 14px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-md);
+  background: var(--gray-50);
+  font-family: var(--font-body);
+  font-size: 14px; color: var(--text-primary);
+  outline: none; transition: border-color .2s;
+  width: 100%;
+}
+.form-field input:focus,
+.form-field select:focus,
+.form-field textarea:focus {
+  border-color: var(--purple-brand);
+  background: white;
+}
+.form-field textarea { resize: vertical; min-height: 80px; }
+.form-field select { appearance: none; cursor: pointer; }
+
+.form-hint {
+  font-size: 12px; color: var(--text-muted);
+  line-height: 1.5; margin-top: -4px;
+}
+.form-phone-row { display: flex; gap: 8px; }
+.form-phone-prefix {
+  width: 90px; flex-shrink: 0;
+  padding: 12px 10px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-md);
+  background: var(--gray-50);
+  font-family: var(--font-body);
+  font-size: 14px; color: var(--text-primary);
+  cursor: pointer; appearance: none;
+}
+.form-submit-btn {
+  width: 100%; padding: 15px;
+  border: none; border-radius: var(--radius-md);
+  background: var(--purple-brand); color: white;
+  font-family: var(--font-body);
+  font-size: 15px; font-weight: 700;
+  cursor: pointer; margin-top: 8px;
+  transition: all .25s;
+  box-shadow: 0 4px 20px rgba(91,45,232,.3);
+}
+.form-submit-btn:hover { background: var(--purple-mid); transform: translateY(-1px); }
+
+@media (max-width: 768px) {
+  .form-drawer {
+    top: auto; left: 0; right: 0; bottom: 0;
+    width: 100%; height: 92vh;
+    border-left: none; border-top: 1px solid var(--border);
+    border-radius: 24px 24px 0 0;
+    transform: translateY(100%);
+    box-shadow: 0 -8px 48px rgba(26,10,60,.2);
+  }
+  .form-drawer.open { transform: translateY(0); }
+  .form-drawer::before {
+    content: '';
+    display: block; width: 40px; height: 4px;
+    background: var(--border-strong);
+    border-radius: 2px;
+    margin: 12px auto 0; flex-shrink: 0;
+  }
+  .form-drawer-header { padding: 16px 20px 16px; }
+  .form-drawer-body { padding: 20px 20px 32px; }
+  .form-row { flex-direction: column; }
+}
+
 /* ── ANIMATIONS ── */
 @keyframes fadeUp { from{opacity:0;transform:translateY(18px)} to{opacity:1;transform:translateY(0)} }
 .fade-up { animation: fadeUp .5s ease both; }
@@ -455,6 +578,19 @@ footer { padding: 28px 48px; background: var(--purple-deep); border-top: 1px sol
   </div>
 </div>
 
+<!-- FORM DRAWER -->
+<div class="form-overlay" id="formOverlay"></div>
+<div class="form-drawer" id="formDrawer">
+  <div class="form-drawer-header">
+    <div>
+      <h2 class="form-drawer-title" id="formDrawerTitle">確認資格</h2>
+      <p class="form-drawer-sub" id="formDrawerSub"></p>
+    </div>
+    <button class="drawer-close" id="formDrawerClose">✕</button>
+  </div>
+  <div class="form-drawer-body" id="formDrawerBody"></div>
+</div>
+
 <!-- NAV -->
 <nav>
   <div class="nav-logo"><img src="./Kraken_Logo.png" height="36" alt="Kraken" style="display:block;"></div>
@@ -509,10 +645,9 @@ footer { padding: 28px 48px; background: var(--purple-deep); border-top: 1px sol
         <h3 class="product-name">Kraken Pro</h3>
         <p class="product-desc">專業交易介面，完整支援現貨、槓桿與衍生品交易，適合有交易經驗的個人投資者。</p>
         <div class="product-tags">
-          <span class="product-tag" data-drawer="kraken-pro-register">註冊</span>
-          <span class="product-tag" data-drawer="kraken-pro-kyc">KYC</span>
+          <span class="product-tag" data-drawer="kraken-pro-register">註冊開戶</span>
+          <span class="product-tag" data-drawer="kraken-pro-kyc">KYC 實名認證</span>
           <span class="product-tag" data-drawer="kraken-pro-staking">質押</span>
-          <span class="product-tag" data-drawer="kraken-pro-dca">定投</span>
         </div>
         <div class="product-actions">
           <button class="btn-sm-primary">立即開戶</button>
@@ -525,7 +660,6 @@ footer { padding: 28px 48px; background: var(--purple-deep); border-top: 1px sol
         <p class="product-desc">代幣化股票，在加密貨幣交易所輕鬆持有美股、港股等傳統金融資產，24/7 不間斷交易。</p>
         <div class="product-tags">
           <span class="product-tag" data-drawer="xstocks-tokenized">代幣化股票</span>
-          <span class="product-tag" data-drawer="xstocks-247">24/7 交易</span>
         </div>
         <div class="product-actions">
           <button class="btn-sm-ghost">了解更多</button>
@@ -543,10 +677,11 @@ footer { padding: 28px 48px; background: var(--purple-deep); border-top: 1px sol
         <h3 class="product-name">Kraken Pro</h3>
         <p class="product-desc">六大交易功能整合，專為機構量身設計，支援高頻與大額操作。</p>
         <div class="product-tags">
-          <span class="product-tag" data-drawer="inst-spot">現貨買賣</span>
+          <span class="product-tag" data-drawer="inst-spot">現貨期貨</span>
           <span class="product-tag" data-drawer="inst-perp">永續合約</span>
           <span class="product-tag" data-drawer="inst-margin">保證金</span>
           <span class="product-tag" data-drawer="inst-otc">OTC</span>
+          <span class="product-tag" data-drawer="inst-xstocks">XStocks</span>
           <span class="product-tag" data-drawer="inst-flexline">Flexline</span>
         </div>
         <div class="product-actions">
@@ -559,9 +694,7 @@ footer { padding: 28px 48px; background: var(--purple-deep); border-top: 1px sol
         <h3 class="product-name">Kraken Desktop</h3>
         <p class="product-desc">桌面版專業交易介面，支援多螢幕佈局與進階圖表分析。</p>
         <div class="product-tags">
-          <span class="product-tag" data-drawer="desktop-multiscreen">多螢幕</span>
-          <span class="product-tag" data-drawer="desktop-chart">進階圖表</span>
-          <span class="product-tag" data-drawer="desktop-order">訂單工具</span>
+          <span class="product-tag" data-drawer="desktop-howto">桌面端怎麼用</span>
         </div>
         <div class="product-actions">
           <button class="btn-sm-ghost">了解更多</button>
@@ -572,8 +705,7 @@ footer { padding: 28px 48px; background: var(--purple-deep); border-top: 1px sol
         <h3 class="product-name">Breakout</h3>
         <p class="product-desc">自營交易工具，低延遲執行環境，深度流動性接入。</p>
         <div class="product-tags">
-          <span class="product-tag" data-drawer="breakout-latency">低延遲</span>
-          <span class="product-tag" data-drawer="breakout-liquidity">深度流動性</span>
+          <span class="product-tag" data-drawer="breakout-howto">Breakout 怎麼用</span>
         </div>
         <div class="product-actions">
           <button class="btn-sm-ghost">了解更多</button>
@@ -584,9 +716,7 @@ footer { padding: 28px 48px; background: var(--purple-deep); border-top: 1px sol
         <h3 class="product-name">API</h3>
         <p class="product-desc">完整 REST 與 WebSocket API，支援自動化策略與程式交易。</p>
         <div class="product-tags">
-          <span class="product-tag" data-drawer="api-rest">REST API</span>
-          <span class="product-tag" data-drawer="api-ws">WebSocket</span>
-          <span class="product-tag" data-drawer="api-sandbox">沙盒測試</span>
+          <span class="product-tag" data-drawer="api-howto">串接怎麼用</span>
         </div>
         <div class="product-actions">
           <button class="btn-sm-ghost">查看文件</button>
@@ -604,8 +734,8 @@ footer { padding: 28px 48px; background: var(--purple-deep); border-top: 1px sol
         <h3 class="product-name">Flexline</h3>
         <p class="product-desc">借貸與融資彈性方案，為高資產客戶提供流動性管理，支援放貸理財。</p>
         <div class="product-tags">
-          <span class="product-tag" data-drawer="flexline-borrow">借貸</span>
-          <span class="product-tag" data-drawer="flexline-lend">放貸（理財）</span>
+          <span class="product-tag" data-drawer="flexline-borrow">抵押借貸</span>
+          <span class="product-tag" data-drawer="flexline-lend">放貸理財</span>
         </div>
         <div class="product-actions">
           <button class="btn-sm-ghost">了解更多</button>
@@ -616,9 +746,7 @@ footer { padding: 28px 48px; background: var(--purple-deep); border-top: 1px sol
         <h3 class="product-name">VIP 權益</h3>
         <p class="product-desc">專屬費率、優先客服、獨家活動邀請，全方位尊榮體驗。</p>
         <div class="product-tags">
-          <span class="product-tag" data-drawer="vip-fee">專屬費率</span>
-          <span class="product-tag" data-drawer="vip-support">優先客服</span>
-          <span class="product-tag" data-drawer="vip-event">獨家活動</span>
+          <span class="product-tag" data-drawer="vip-fee">VIP 方案</span>
         </div>
         <div class="product-actions">
           <button class="btn-sm-ghost">了解更多</button>
@@ -629,8 +757,7 @@ footer { padding: 28px 48px; background: var(--purple-deep); border-top: 1px sol
         <h3 class="product-name">OTC</h3>
         <p class="product-desc">場外交易服務，大額交易享有專屬報價，一對一顧問全程協助。</p>
         <div class="product-tags">
-          <span class="product-tag" data-drawer="otc-quote">專屬報價</span>
-          <span class="product-tag" data-drawer="otc-advisor">交易顧問</span>
+          <span class="product-tag" data-drawer="otc-quote">場外交易</span>
         </div>
         <div class="product-actions">
           <button class="btn-sm-ghost">了解更多</button>
@@ -746,9 +873,9 @@ footer { padding: 28px 48px; background: var(--purple-deep); border-top: 1px sol
            class="app-screenshot-img">
     </div>
     <div class="app-cta-buttons">
-      <button class="app-cta-btn">聯絡我們</button>
+      <button class="app-cta-btn" onclick="openFormDrawer('contact')">聯絡我們</button>
       <button class="app-cta-btn app-cta-btn-primary">立即開戶</button>
-      <button class="app-cta-btn">預約顧問</button>
+      <button class="app-cta-btn" onclick="openFormDrawer('qualify')">確認資格</button>
     </div>
   </div>
 </section>
@@ -898,6 +1025,102 @@ const DRAWER_DATA = {
   'vip-event': { product: 'VIP 權益', title: '獨家活動', desc: '受邀參加 Kraken 主辦的線上線下獨家活動，包含市場洞察分享、產品發布會與 VIP 客戶交流晚宴。', steps: [{ title: '確認 VIP 資格', desc: '取得 VIP 身份後，將收到活動邀請通知。' }, { title: '確認出席', desc: '收到邀請信後依指示確認出席，席位有限。' }], articles: [{ title: 'VIP 專屬活動說明', url: '#' }], cta1: { text: '查看近期活動', url: '#' }, cta2: { text: '了解 VIP 方案', url: '#' } },
   'otc-quote': { product: 'OTC', title: '專屬報價', desc: '大額交易不適合掛單，OTC 團隊提供一對一議價服務，給你最具競爭力的場外報價，避免公開市場衝擊。', steps: [{ title: '提交交易需求', desc: '告知 OTC 團隊幣種、方向（買/賣）與大致數量。' }, { title: '收到報價', desc: 'OTC 團隊通常在數分鐘內回覆報價。' }, { title: '確認並執行', desc: '確認報價後完成交割，資金直接進出你的帳戶。' }], articles: [{ title: 'OTC 服務說明', url: '#' }, { title: 'OTC 最低金額要求', url: '#' }], cta1: { text: '聯繫 OTC 團隊', url: '#' }, cta2: { text: '了解 OTC 服務', url: '#' } },
   'otc-advisor': { product: 'OTC', title: '交易顧問', desc: '每位 OTC 客戶配備專屬交易顧問，全程協助訂單執行、提供市場資訊，並根據你的需求規劃最佳執行策略。', steps: [{ title: '申請 OTC 服務', desc: '聯繫 Kraken 機構服務取得 OTC 存取資格。' }, { title: '與顧問建立聯繫', desc: '配對專屬顧問後，透過指定渠道保持聯繫。' }, { title: '執行每筆交易', desc: '每次大額交易皆由顧問全程協助，確保最佳執行。' }], articles: [{ title: 'OTC 顧問服務說明', url: '#' }], cta1: { text: '申請 OTC 服務', url: '#' }, cta2: { text: '了解機構服務', url: '#' } },
+  'inst-xstocks': {
+    product: 'Kraken Pro（機構）',
+    title: 'XStocks',
+    desc: '機構可透過 Kraken Pro 交易代幣化股票，享有與個人用戶相同的 24/7 不間斷交易，適合多元資產配置需求。',
+    steps: [
+      { title: '確認機構帳戶已啟用', desc: '機構帳戶完成 KYB 驗證後即可使用 XStocks 功能。' },
+      { title: '搜尋股票代號', desc: '在交易介面搜尋 AAPL、TSLA 等美股代號直接下單。' },
+    ],
+    articles: [
+      { title: 'XStocks 機構使用說明', url: '#' },
+      { title: '支援股票清單', url: '#' },
+    ],
+    cta1: { text: '開始交易 XStocks', url: '#' },
+    cta2: { text: '了解更多', url: '#' },
+  },
+  'desktop-howto': {
+    product: 'Kraken Desktop',
+    title: '桌面端怎麼用',
+    desc: 'Kraken Desktop 是專為交易團隊設計的桌面版本，支援多螢幕工作區、進階圖表與多種訂單類型，下載後即可使用。',
+    steps: [
+      { title: '下載安裝', desc: '前往官網下載 Mac 或 Windows 版本，使用既有 Kraken 帳號登入。' },
+      { title: '設定工作區', desc: '拖拉各功能面板配置你的工作區佈局，支援多螢幕延伸。' },
+      { title: '開始交易', desc: '連線後即可使用進階圖表、多種訂單類型與即時市場資料。' },
+    ],
+    articles: [
+      { title: 'Kraken Desktop 安裝指南', url: '#' },
+      { title: '工作區設定說明', url: '#' },
+    ],
+    cta1: { text: '下載 Kraken Desktop', url: '#' },
+    cta2: { text: '查看功能說明', url: '#' },
+  },
+  'breakout-howto': {
+    product: 'Breakout',
+    title: 'Breakout 怎麼用',
+    desc: 'Breakout 是 Kraken 的自營交易產品，提供低延遲執行環境與深度流動性，專為高頻交易與自營策略設計。',
+    steps: [
+      { title: '申請 Breakout 資格', desc: '聯繫機構服務團隊，說明交易策略與需求。' },
+      { title: '連接專用端點', desc: '使用 Breakout 專屬 API 端點，享有更低延遲的連線品質。' },
+      { title: '測試後上線', desc: '在沙盒環境驗證策略，確認延遲與流動性符合需求後切換正式環境。' },
+    ],
+    articles: [
+      { title: 'Breakout 技術規格', url: '#' },
+      { title: '申請資格說明', url: '#' },
+    ],
+    cta1: { text: '申請 Breakout 資格', url: '#' },
+    cta2: { text: '查看技術文件', url: '#' },
+  },
+  'api-howto': {
+    product: 'API',
+    title: '串接怎麼用',
+    desc: 'Kraken 提供完整的 REST 與 WebSocket API，支援下單、查詢、歷史資料與即時串流，適合量化策略與自動化交易系統。',
+    steps: [
+      { title: '建立 API 金鑰', desc: '在帳戶設定中建立 API 金鑰，依需求設定讀取或交易權限。' },
+      { title: '選擇串接方式', desc: 'REST API 適合非即時操作，WebSocket 適合需要即時資料的策略。' },
+      { title: '用沙盒測試', desc: '先在測試環境跑通整個流程，確認無誤後切換正式 API 端點。' },
+    ],
+    articles: [
+      { title: 'API 完整文件', url: '#' },
+      { title: 'API 金鑰建立指南', url: '#' },
+      { title: 'WebSocket 串流說明', url: '#' },
+    ],
+    cta1: { text: '查看 API 文件', url: '#' },
+    cta2: { text: '建立 API 金鑰', url: '#' },
+  },
+  'vip-fee': {
+    product: 'VIP 權益',
+    title: 'VIP 方案',
+    desc: 'VIP 方案依交易量與資產規模分級，享有專屬費率、優先客服與獨家活動邀請，交易量越高權益越完整。',
+    steps: [
+      { title: '確認是否符合資格', desc: '月交易量或資產規模達門檻後，系統自動升級 VIP 等級。' },
+      { title: '查看個人費率', desc: '在帳戶費率頁面確認目前適用的 VIP 費率與對應權益。' },
+      { title: '聯繫 VIP 團隊', desc: '也可以直接聯繫 VIP 專屬服務團隊了解申請條件。' },
+    ],
+    articles: [
+      { title: 'VIP 方案完整說明', url: '#' },
+      { title: 'VIP 等級門檻一覽', url: '#' },
+    ],
+    cta1: { text: '查看我的 VIP 等級', url: '#' },
+    cta2: { text: '聯繫 VIP 團隊', url: '#' },
+  },
+  'otc-quote': {
+    product: 'OTC',
+    title: '場外交易',
+    desc: '大額交易不適合掛單，OTC 場外交易提供一對一議價，給你最具競爭力的報價，避免對公開市場造成衝擊。',
+    steps: [
+      { title: '提交交易需求', desc: '告知 OTC 團隊幣種、方向（買/賣）與大致數量。' },
+      { title: '收到專屬報價', desc: 'OTC 團隊通常在數分鐘內回覆報價。' },
+      { title: '確認並完成交割', desc: '確認報價後由專人協助執行，資金直接進出帳戶。' },
+    ],
+    articles: [
+      { title: 'OTC 服務說明', url: '#' },
+      { title: 'OTC 最低金額要求', url: '#' },
+    ],
+    cta1: { text: '聯繫 OTC 團隊', url: '#' },
+    cta2: { text: '了解 OTC 服務', url: '#' },
+  },
 };
 
 /* ── Drawer logic ── */
@@ -1006,6 +1229,181 @@ document.querySelectorAll('.faq-question').forEach(btn => {
 /* ── Scroll reveal ── */
 const observer = new IntersectionObserver(entries => { entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('in-view'); }); }, { threshold: 0.12 });
 document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+
+/* ── Form Drawer ── */
+const formOverlay  = document.getElementById('formOverlay');
+const formDrawer   = document.getElementById('formDrawer');
+const formClose    = document.getElementById('formDrawerClose');
+
+const FORM_DATA = {
+  qualify: {
+    title: '確認資格',
+    sub: '',
+    fields: `
+      <div class="form-row">
+        <div class="form-field"><label>名字 *</label><input type="text" placeholder="名字"></div>
+        <div class="form-field"><label>姓氏 *</label><input type="text" placeholder="姓氏"></div>
+      </div>
+      <div class="form-field">
+        <label>你有 Kraken 帳戶嗎？</label>
+        <select>
+          <option value="">你有 Kraken 帳戶嗎？</option>
+          <option>有</option>
+          <option>沒有</option>
+        </select>
+      </div>
+      <p class="form-hint">如果有的話，請輸入與你帳戶關聯的電子郵件地址</p>
+      <div class="form-field"><label>電子郵件 *</label><input type="email" placeholder="電子郵件"></div>
+      <div class="form-field">
+        <label>國家／地區 *</label>
+        <select>
+          <option value="">國家／地區</option>
+          <option>台灣</option>
+          <option>香港</option>
+          <option>新加坡</option>
+          <option>日本</option>
+          <option>其他</option>
+        </select>
+      </div>
+      <div class="form-field">
+        <label>電話號碼</label>
+        <div class="form-phone-row">
+          <select class="form-phone-prefix">
+            <option>🇹🇼 +886</option>
+            <option>🇺🇸 +1</option>
+            <option>🇭🇰 +852</option>
+            <option>🇯🇵 +81</option>
+          </select>
+          <input type="tel" placeholder="電話號碼" style="flex:1;">
+        </div>
+      </div>
+      <div class="form-field">
+        <label>月度交易量</label>
+        <select>
+          <option value="">月度交易量</option>
+          <option>10 萬美元以下</option>
+          <option>10–50 萬美元</option>
+          <option>50–100 萬美元</option>
+          <option>100 萬美元以上</option>
+        </select>
+      </div>
+      <button class="form-submit-btn">傳送</button>
+    `
+  },
+  contact: {
+    title: '開始了解 Kraken Institutional',
+    sub: '填妥下方表格，Kraken Institutional 團隊將聯絡你，以討論你的需求。',
+    fields: `
+      <div class="form-row">
+        <div class="form-field"><label>名字 *</label><input type="text" placeholder="名字"></div>
+        <div class="form-field"><label>姓氏 *</label><input type="text" placeholder="姓氏"></div>
+      </div>
+      <div class="form-field"><label>公司電子郵件 *</label><input type="email" placeholder="請輸入有效的公司電子郵件地址"></div>
+      <div class="form-field"><label>公司名稱 *</label><input type="text" placeholder="公司名稱"></div>
+      <div class="form-field">
+        <label>公司所在國家／地區 *</label>
+        <select>
+          <option value="">公司所在國家／地區</option>
+          <option>台灣</option>
+          <option>香港</option>
+          <option>新加坡</option>
+          <option>日本</option>
+          <option>其他</option>
+        </select>
+      </div>
+      <div class="form-field">
+        <label>公司類型</label>
+        <select>
+          <option value="">公司類型</option>
+          <option>自營交易</option>
+          <option>量化基金</option>
+          <option>家族辦公室</option>
+          <option>資產管理</option>
+          <option>其他</option>
+        </select>
+      </div>
+      <div class="form-field">
+        <label>電話號碼</label>
+        <div class="form-phone-row">
+          <select class="form-phone-prefix">
+            <option>🇹🇼 +886</option>
+            <option>🇺🇸 +1</option>
+            <option>🇭🇰 +852</option>
+            <option>🇯🇵 +81</option>
+          </select>
+          <input type="tel" placeholder="電話號碼" style="flex:1;">
+        </div>
+      </div>
+      <div class="form-field">
+        <label>資產額</label>
+        <select>
+          <option value="">資產額</option>
+          <option>100 萬美元以下</option>
+          <option>100–500 萬美元</option>
+          <option>500 萬–1000 萬美元</option>
+          <option>1000 萬美元以上</option>
+        </select>
+      </div>
+      <div class="form-field">
+        <label>月度交易量</label>
+        <select>
+          <option value="">月度交易量</option>
+          <option>100 萬美元以下</option>
+          <option>100–500 萬美元</option>
+          <option>500 萬美元以上</option>
+        </select>
+      </div>
+      <div class="form-field"><label>關注資產</label><input type="text" placeholder="關注資產"></div>
+      <div class="form-field">
+        <label>關注領域</label>
+        <select>
+          <option value="">關注領域</option>
+          <option>現貨交易</option>
+          <option>衍生品</option>
+          <option>OTC</option>
+          <option>借貸</option>
+          <option>API 串接</option>
+        </select>
+      </div>
+      <div class="form-field">
+        <label>你如何得知我們？</label>
+        <select>
+          <option value="">你如何得知我們？</option>
+          <option>搜尋引擎</option>
+          <option>社群媒體</option>
+          <option>朋友推薦</option>
+          <option>活動</option>
+          <option>其他</option>
+        </select>
+      </div>
+      <div class="form-field"><label>你的留言</label><textarea placeholder="你的留言"></textarea></div>
+      <button class="form-submit-btn">傳送</button>
+    `
+  }
+};
+
+function openFormDrawer(type) {
+  const d = FORM_DATA[type];
+  if (!d) return;
+  document.getElementById('formDrawerTitle').textContent = d.title;
+  document.getElementById('formDrawerSub').textContent = d.sub;
+  document.getElementById('formDrawerBody').innerHTML = d.fields;
+  formOverlay.classList.add('open');
+  formDrawer.classList.add('open');
+  document.body.style.overflow = 'hidden';
+}
+
+function closeFormDrawer() {
+  formOverlay.classList.remove('open');
+  formDrawer.classList.remove('open');
+  document.body.style.overflow = '';
+}
+
+formClose.addEventListener('click', closeFormDrawer);
+formOverlay.addEventListener('click', closeFormDrawer);
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') { closeFormDrawer(); }
+});
 </script>
 </body>
 </html>
